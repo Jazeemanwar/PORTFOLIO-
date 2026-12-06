@@ -31,33 +31,33 @@ export default function Scene() {
         shadows
         dpr={dpr}
         frameloop={reducedMotion ? 'demand' : 'always'}
-        camera={{ fov: 42, near: 0.1, far: 60, position: [4.2, 3.25, 5.4] }}
+        camera={{ fov: 44, near: 0.1, far: 50, position: [-0.82, 1.55, 2.75] }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         onPointerMissed={() => {
           setHovered(null);
           setSection('hub');
         }}
       >
-        <fog attach="fog" args={[isDark ? '#0B1020' : '#F4F6FF', 10, 24]} />
+        <fog attach="fog" args={[isDark ? '#0B1020' : '#F4F6FF', 8, 22]} />
 
-        {/* Real-time light #1: soft ambient hemisphere */}
+        {/* Real-time light #1: cool window sky fill + warm oak floor bounce */}
         <hemisphereLight
           args={[
-            isDark ? '#8FA9FF' : '#FFFFFF',
-            isDark ? '#151B33' : '#CBD4FA',
-            isDark ? 0.72 : 0.95,
+            isDark ? '#9db3c9' : '#e6f0fa',
+            isDark ? '#5a3d27' : '#8d6240',
+            isDark ? 0.68 : 1.05,
           ]}
         />
 
-        {/* Real-time light #2: soft key directional shadow */}
+        {/* Real-time light #2: cool daylight streaming from the right paned window */}
         <directionalLight
-          position={[4.8, 7.5, 5.2]}
-          intensity={isDark ? 1.15 : 1.35}
-          color={isDark ? '#E8ECFF' : '#FFFDF8'}
+          position={[6.2, 4.4, 1.8]}
+          intensity={isDark ? 1.35 : 1.65}
+          color={isDark ? '#dce8f5' : '#fffdf8'}
           castShadow
           shadow-mapSize={[1024, 1024]}
           shadow-camera-near={1}
-          shadow-camera-far={20}
+          shadow-camera-far={18}
           shadow-camera-left={-4.5}
           shadow-camera-right={4.5}
           shadow-camera-top={4.5}
@@ -71,13 +71,13 @@ export default function Scene() {
 
         {/* Baked-once contact shadow for soft grounding */}
         <ContactShadows
-          position={[0, 0.006, 0]}
+          position={[-0.25, 0.004, 0]}
           frames={1}
           scale={8.5}
           blur={2.2}
-          opacity={isDark ? 0.45 : 0.25}
+          opacity={isDark ? 0.42 : 0.24}
           resolution={256}
-          color={isDark ? '#040712' : '#25315c'}
+          color={isDark ? '#06080f' : '#25315c'}
         />
 
         <CameraRig reducedMotion={reducedMotion} />

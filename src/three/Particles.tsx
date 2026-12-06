@@ -21,7 +21,7 @@ interface ParticleSeed {
 
 export function Particles({ tier, theme, reducedMotion }: ParticlesProps) {
   const meshRef = useRef<THREE.InstancedMesh>(null);
-  const count = tier === 'high' ? 48 : tier === 'medium' ? 28 : 14;
+  const count = tier === 'high' ? 32 : tier === 'medium' ? 20 : 10;
 
   // Reusable Object3D avoids per-frame allocations inside useFrame
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -29,16 +29,14 @@ export function Particles({ tier, theme, reducedMotion }: ParticlesProps) {
   const seeds = useMemo<ParticleSeed[]>(() => {
     const items: ParticleSeed[] = [];
     for (let i = 0; i < count; i += 1) {
-      // Deterministic pseudo-random distribution around the floating desk void
-      const angle = (i * 2.39996) % (Math.PI * 2);
-      const radius = 3.2 + ((i * 7) % 10) * 0.36;
+      // Gentle dust motes floating inside the sunlit window beam and room interior
       items.push({
-        x: Math.cos(angle) * radius,
-        y: 0.3 + ((i * 13) % 14) * 0.24,
-        z: Math.sin(angle) * radius - 0.5,
-        speed: 0.3 + ((i * 3) % 7) * 0.08,
-        phase: i * 0.85,
-        scale: 0.03 + ((i * 5) % 4) * 0.014,
+        x: 0.2 + ((i * 7) % 11) * 0.22,
+        y: 0.65 + ((i * 13) % 10) * 0.21,
+        z: -1.35 + ((i * 5) % 9) * 0.28,
+        speed: 0.22 + ((i * 3) % 5) * 0.06,
+        phase: i * 0.9,
+        scale: 0.011 + ((i * 4) % 3) * 0.004,
       });
     }
     return items;
@@ -48,13 +46,12 @@ export function Particles({ tier, theme, reducedMotion }: ParticlesProps) {
   const material = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: theme === 'dark' ? '#6C8CFF' : '#4C6EF5',
-        emissive: theme === 'dark' ? '#6C8CFF' : '#6C8CFF',
-        emissiveIntensity: theme === 'dark' ? 0.65 : 0.35,
-        roughness: 0.35,
-        metalness: 0.1,
+        color: theme === 'dark' ? '#FFB86B' : '#6C8CFF',
+        emissive: theme === 'dark' ? '#FFB86B' : '#6C8CFF',
+        emissiveIntensity: theme === 'dark' ? 0.6 : 0.35,
+        roughness: 0.4,
         transparent: true,
-        opacity: theme === 'dark' ? 0.72 : 0.55,
+        opacity: theme === 'dark' ? 0.55 : 0.42,
       }),
     [theme],
   );
@@ -92,9 +89,9 @@ export function Particles({ tier, theme, reducedMotion }: ParticlesProps) {
     const elapsed = state.clock.elapsedTime;
     for (let i = 0; i < seeds.length; i += 1) {
       const seed = seeds[i];
-      const bob = Math.sin(elapsed * seed.speed + seed.phase) * 0.16;
+      const bob = Math.sin(elapsed * seed.speed + seed.phase) * 0.09;
       dummy.position.set(seed.x, seed.y + bob, seed.z);
-      dummy.rotation.set(elapsed * 0.25 + seed.phase, elapsed * 0.35 + seed.phase, 0);
+      dummy.rotation.set(elapsed * 0.2 + seed.phase, elapsed * 0.3 + seed.phase, 0);
       dummy.scale.setScalar(seed.scale);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
