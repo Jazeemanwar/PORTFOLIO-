@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#6C8CFF" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#0B1020" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0B1020" />
+  <rect width="1200" height="630" fill="url(#glow)" />
+  <rect x="88" y="88" width="1024" height="454" rx="28" fill="#151B33" fill-opacity="0.72" stroke="#6C8CFF" stroke-opacity="0.35" stroke-width="2" />
+  <path d="M880 190L1000 258V394L880 462L760 394V258L880 190Z" fill="#0B1020" stroke="#6C8CFF" stroke-width="4" />
+  <path d="M880 190L1000 258L880 326L760 258L880 190Z" fill="#6C8CFF" fill-opacity="0.24" />
+  <circle cx="880" cy="258" r="14" fill="#FFB86B" />
+  <text x="150" y="255" fill="#FFB86B" font-family="monospace" font-size="24">THE DATA DESK · 3D PORTFOLIO</text>
+  <text x="150" y="335" fill="#E8ECFF" font-family="sans-serif" font-weight="700" font-size="64">Jazeem Anwar V.P.</text>
+  <text x="150" y="400" fill="#9AA3C7" font-family="sans-serif" font-size="30">Data Science · Software Engineering · Interactive Web</text>
+</svg>

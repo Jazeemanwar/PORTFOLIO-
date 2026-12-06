@@ -1,7 +1,7 @@
 # PRD — 3D Portfolio
 
 ## 1. Overview
-An interactive 3D portfolio website that presents [Your Name] as an aspiring data scientist / software engineer. Visitors explore a small 3D scene (a "desk room") where each object opens a portfolio section. A fast 2D fallback guarantees the content is always accessible.
+An interactive 3D portfolio website that presents Jazeem Anwar V.P. as an aspiring data scientist / software engineer. Visitors explore a small 3D scene (a "desk room") where each object opens a portfolio section. A fast 2D fallback guarantees the content is always accessible.
 
 ## 2. Goals
 - Make a memorable first impression for recruiters and internship reviewers.

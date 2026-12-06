@@ -1,4 +1,4 @@
-# 3D Portfolio — [Your Name]
+# 3D Portfolio — Jazeem Anwar V.P.
 
 An interactive 3D portfolio built with React, TypeScript, and three.js (React Three Fiber). Explore a small "data desk" room where each object opens a section: About, Projects, Skills, Resume, Contact. Includes a lightweight 2D fallback.
 
@@ -63,4 +63,4 @@ Place `.glb` files in `public/models/`. Node names must match section IDs (`moni
 Connect the repo to Vercel or Netlify. Build command: `npm run build`, output: `dist`.
 
 ## License
-MIT © [Your Name]
+MIT © Jazeem Anwar V.P.
