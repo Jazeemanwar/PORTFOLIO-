@@ -142,7 +142,7 @@ export const UI_COPY = {
     overviewButton: 'Solar System',
     backToDeskButton: 'Back to Desk',
     closeProjectAria: 'Zoom back to Solar System overview',
-    exploreHint: 'Drag to orbit galaxy · Click a planet to inspect',
+    exploreHint: 'Drag to orbit · Scroll to zoom · Click a planet to inspect',
   },
   projectsVideo: {
     dialogLabel: 'Projects Video Showcase',

@@ -11,7 +11,8 @@ import { HologramStage } from './HologramStage';
 import { Interactives } from './Interactives';
 import { Particles } from './Particles';
 import { PROJECT_ORBITS, getPlanetPosition, type PlanetPose } from './galaxyOrbits';
-import { MonitorWarpPortal, ProjectsGalaxy } from './ProjectsGalaxy';
+import { MonitorWarpPortal } from './MonitorWarpPortal';
+import { ProjectsGalaxy } from './ProjectsGalaxy';
 import { Room } from './Room';
 
 export default function Scene() {
@@ -75,19 +76,19 @@ export default function Scene() {
           }
         }}
       >
-        {/* Real-time light #1: soft ambient hemisphere */}
+        {/* Real-time light #1: low starlight hemisphere in space so planet night-sides stay dramatic */}
         <hemisphereLight
           args={[
-            galaxyActive ? '#8fb5ff' : isDark ? '#b8cde0' : '#ffffff',
-            galaxyActive ? '#0a0f1d' : isDark ? '#3a2c22' : '#9aa3c7',
-            galaxyActive ? 0.55 : isDark ? 0.6 : 0.95,
+            galaxyActive ? '#7da6ff' : isDark ? '#b8cde0' : '#ffffff',
+            galaxyActive ? '#050812' : isDark ? '#3a2c22' : '#9aa3c7',
+            galaxyActive ? 0.18 : isDark ? 0.6 : 0.95,
           ]}
         />
 
-        {/* Real-time light #2: key directional rim */}
+        {/* Real-time light #2: subtle rim fill */}
         <directionalLight
           position={[4, 3, 2]}
-          intensity={galaxyActive ? 0.5 : isDark ? 0.95 : 1.2}
+          intensity={galaxyActive ? 0.14 : isDark ? 0.95 : 1.2}
           color={isDark ? '#e6eff8' : '#ffffff'}
         />
 

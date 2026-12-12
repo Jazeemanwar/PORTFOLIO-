@@ -17,8 +17,8 @@ interface CameraRigProps {
 
 type OrbitControlsHandle = ComponentRef<typeof OrbitControls>;
 
-const GALAXY_OVERVIEW_POS: readonly [number, number, number] = [-0.45, 2.75, 7.6];
-const GALAXY_OVERVIEW_TARGET: readonly [number, number, number] = [-0.45, 0.1, -1.1];
+const GALAXY_OVERVIEW_POS: readonly [number, number, number] = [-1.1, 3.6, 9.8];
+const GALAXY_OVERVIEW_TARGET: readonly [number, number, number] = [-1.4, 0.05, -1.2];
 const SKILLS_INTERIOR_POS: readonly [number, number, number] = [-1.42, -0.56, -4.6];
 const SKILLS_INTERIOR_TARGET: readonly [number, number, number] = [-1.42, -0.56, -8.5];
 const WARP_DIVE_POS: readonly [number, number, number] = [-1.42, -0.56, -2.1];
@@ -246,10 +246,12 @@ export function CameraRig({ reducedMotion, galaxyActive, planetPositionsRef }: C
       enabled={controlsEnabled}
       enableDamping
       dampingFactor={0.06}
-      enableZoom={false}
+      enableZoom={galaxyActive}
+      minDistance={1.4}
+      maxDistance={17}
       enablePan={false}
-      minPolarAngle={galaxyActive ? 0.35 : Math.PI / 2 - 0.22}
-      maxPolarAngle={galaxyActive ? Math.PI / 2 + 0.3 : Math.PI / 2 + 0.18}
+      minPolarAngle={galaxyActive ? 0.22 : Math.PI / 2 - 0.22}
+      maxPolarAngle={galaxyActive ? Math.PI / 2 + 0.35 : Math.PI / 2 + 0.18}
       minAzimuthAngle={galaxyActive ? -Infinity : -0.32}
       maxAzimuthAngle={galaxyActive ? Infinity : 0.32}
       onStart={() => {

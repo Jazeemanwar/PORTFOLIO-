@@ -116,7 +116,7 @@ export function App() {
     const onWheel = (event: WheelEvent) => {
       const state = useAppStore.getState();
       if (state.introPhase !== 'done') return;
-      if (state.section === 'projects' && state.selectedProjectId !== null) return;
+      if (state.section === 'projects') return;
       if (canScrollElement(event.target, event.deltaY)) return;
       if (Math.abs(event.deltaY) < 4) return;
 
