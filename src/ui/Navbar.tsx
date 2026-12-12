@@ -69,8 +69,8 @@ export function Navbar({ webglSupported, onUserModeChange }: NavbarProps) {
                   aria-current={active ? 'page' : undefined}
                   className={`rounded-xl px-3 py-1.5 text-sm font-medium transition ${
                     active
-                      ? 'bg-[color:var(--pill-bg)] text-primary-ink'
-                      : 'text-muted hover:bg-[color:var(--card-hover)] hover:text-ink'
+                      ? 'border border-[color:var(--glass-border-strong)] bg-[color:var(--card-hover)] text-ink shadow-sm'
+                      : 'border border-transparent text-muted hover:bg-[color:var(--card-hover)] hover:text-ink'
                   }`}
                 >
                   {item.label}

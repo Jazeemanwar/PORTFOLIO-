@@ -28,9 +28,13 @@ export function SectionContent({ sectionId }: SectionContentProps) {
               {UI_COPY.about.educationTitle}
             </h3>
             <p className="mt-1 text-sm font-medium text-primary-ink">{PROFILE.education.degree}</p>
-            <p className="mt-0.5 font-mono text-xs text-muted">
-              {PROFILE.education.institution} · {PROFILE.education.period}
-            </p>
+            {PROFILE.education.institution || PROFILE.education.period ? (
+              <p className="mt-0.5 font-mono text-xs text-muted">
+                {[PROFILE.education.institution, PROFILE.education.period]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            ) : null}
             <ul className="mt-2.5 list-disc space-y-1 pl-4 text-xs text-muted">
               {PROFILE.education.highlights.map((item, idx) => (
                 <li key={idx}>{item}</li>

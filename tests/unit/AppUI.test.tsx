@@ -16,6 +16,8 @@ describe('App UI and 2D Fallback integration', () => {
       muted: true,
       hovered: null,
       sceneReady: false,
+      introPhase: 'done',
+      introRunId: 0,
     });
 
     // JSDOM does not implement scrollIntoView

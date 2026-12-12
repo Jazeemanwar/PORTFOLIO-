@@ -3,7 +3,7 @@
 An interactive 3D portfolio built with React, TypeScript, and three.js (React Three Fiber). Explore a small "data desk" room where each object opens a section: About, Projects, Skills, Resume, Contact. Includes a lightweight 2D fallback.
 
 **Live demo:** https://your-domain.com
-**Repo:** https://github.com/your-username/3d-portfolio
+**Repo:** https://github.com/Jazeemanwar/PORTFOLIO-
 
 ## Features
 - Scroll/click-driven 3D scene with smooth camera transitions
@@ -18,8 +18,8 @@ React · TypeScript · Vite · three.js · @react-three/fiber · drei · GSAP ·
 ## Getting Started
 ```bash
 # 1. Clone
-git clone https://github.com/your-username/3d-portfolio.git
-cd 3d-portfolio
+git clone https://github.com/Jazeemanwar/PORTFOLIO-.git
+cd PORTFOLIO-
 
 # 2. Install
 npm install

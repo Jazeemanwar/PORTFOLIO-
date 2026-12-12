@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
+import type { SectionId } from '../data/sections';
 
 /**
- * Generates a subtle, soft Web Audio pad only when the user explicitly unmutes audio.
- * Stays completely off and allocates no AudioContext while muted.
+ * Generates a subtle Web Audio ambient pad plus soft spatial transition chimes
+ * when the user explicitly unmutes audio. Remains completely inactive while muted.
  */
-export function useAmbientAudio(muted: boolean): void {
+export function useAmbientAudio(muted: boolean, section: SectionId): void {
   const ctxRef = useRef<AudioContext | null>(null);
   const masterGainRef = useRef<GainNode | null>(null);
+  const prevSectionRef = useRef<SectionId>(section);
 
   useEffect(() => {
     if (muted) {
@@ -32,7 +34,6 @@ export function useAmbientAudio(muted: boolean): void {
       filter.type = 'lowpass';
       filter.frequency.value = 380;
 
-      // Soft warm D-minor-9th chord frequencies (low amplitude ambient hum)
       const freqs = [146.83, 220.0, 261.63, 329.63];
       freqs.forEach((freq, index) => {
         const osc = ctx.createOscillator();
@@ -61,6 +62,32 @@ export function useAmbientAudio(muted: boolean): void {
       master.gain.setTargetAtTime(0.35, ctx.currentTime, 0.25);
     }
   }, [muted]);
+
+  // Soft crystal transition chime when switching sections unmuted
+  useEffect(() => {
+    if (prevSectionRef.current === section) return;
+    prevSectionRef.current = section;
+
+    if (muted || !ctxRef.current) return;
+    const ctx = ctxRef.current;
+    if (ctx.state === 'suspended') return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(section === 'hub' ? 392 : 523.25, now);
+    osc.frequency.exponentialRampToValueAtTime(section === 'hub' ? 293.66 : 659.25, now + 0.18);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.04, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.3);
+  }, [muted, section]);
 
   useEffect(() => {
     return () => {

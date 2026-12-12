@@ -10,7 +10,7 @@
 - Never allocate objects (`new Vector3`, etc.) inside `useFrame`; reuse refs.
 - Max 3 real-time lights; prefer baked lighting.
 - Cap `dpr` at `[1, 1.5]` on low tier, `[1, 2]` otherwise.
-- Every model < 1.5 MB, scene < 50k triangles, textures ≤ 1024².
+- Every model < 1.5 MB, scene < 50k triangles, textures ≤ 1024² (user-approved exception: `public/images/room-bg.jpg` at 1248×832, < 700 KB).
 - Dispose of geometries, materials, and textures on unmount.
 - Use instancing for repeated meshes (particles, books).
 - No post-processing on low-tier devices.

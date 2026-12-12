@@ -11,6 +11,8 @@ export interface ProjectEntry {
   stack: readonly string[];
   links: readonly ProjectLink[];
   year: string;
+  videoUrl?: string;
+  posterUrl?: string;
 }
 
 // TODO: Replace these placeholder projects with your own verifiable builds.

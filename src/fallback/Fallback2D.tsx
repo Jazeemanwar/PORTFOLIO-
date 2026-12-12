@@ -63,9 +63,11 @@ export function Fallback2D({ webglSupported, onEnable3D }: Fallback2DProps) {
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2 text-xs text-muted">
-            <span className="rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--card-bg)] px-3 py-1 font-mono">
-              {PROFILE.location}
-            </span>
+            {PROFILE.location ? (
+              <span className="rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--card-bg)] px-3 py-1 font-mono">
+                {PROFILE.location}
+              </span>
+            ) : null}
             <span className="rounded-xl border border-[color:var(--glass-border)] bg-[color:var(--card-bg)] px-3 py-1 font-mono">
               {PROFILE.availability}
             </span>

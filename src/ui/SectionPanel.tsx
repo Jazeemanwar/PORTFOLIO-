@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { SECTIONS, UI_COPY } from '../data/sections';
+import { isComputerSection, SECTIONS, UI_COPY } from '../data/sections';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useAppStore } from '../store/useAppStore';
 import { ArrowLeftIcon, CloseIcon } from './Icons';
@@ -12,13 +12,16 @@ export function SectionPanel() {
   const reducedMotion = useReducedMotion();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const activeMeta = SECTIONS.find((item) => item.id === section && item.id !== 'hub');
+  const activeMeta = SECTIONS.find(
+    (item) => item.id === section && item.id !== 'hub' && item.id !== 'projects',
+  );
+  const showSideDrawer = Boolean(activeMeta && section !== 'hub' && !isComputerSection(section));
 
   useEffect(() => {
-    if (section !== 'hub') {
+    if (showSideDrawer) {
       closeButtonRef.current?.focus();
     }
-  }, [section]);
+  }, [section, showSideDrawer]);
 
   const liveMessage = activeMeta
     ? `${UI_COPY.panel.openedAnnouncementPrefix} ${activeMeta.label}`
@@ -31,17 +34,27 @@ export function SectionPanel() {
       </div>
 
       <AnimatePresence>
-        {activeMeta && section !== 'hub' ? (
+        {showSideDrawer && activeMeta && section !== 'hub' ? (
           <motion.aside
             key={section}
             role="dialog"
             aria-modal="false"
             aria-labelledby="section-panel-title"
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 32, y: 12 }}
-            animate={reducedMotion ? { opacity: 1 } : { opacity: 1, x: 0, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, x: 32, y: 12 }}
-            transition={{ duration: reducedMotion ? 0.05 : 0.28, ease: 'easeOut' }}
-            className="glass-panel fixed bottom-0 left-0 right-0 z-10 flex max-h-[78vh] flex-col rounded-t-3xl md:bottom-10 md:left-auto md:right-6 md:top-20 md:max-h-none md:w-[460px] md:max-w-[calc(100vw-3rem)] md:rounded-2xl"
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, x: 28, scale: 0.97, filter: 'blur(6px)' }
+            }
+            animate={
+              reducedMotion ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }
+            }
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, x: 28, scale: 0.96, filter: 'blur(8px)' }
+            }
+            transition={{ duration: reducedMotion ? 0.05 : 0.34, ease: 'easeOut' }}
+            className="glass-panel fixed bottom-0 left-0 right-0 z-10 flex max-h-[78vh] flex-col rounded-t-3xl md:bottom-10 md:left-auto md:right-6 md:top-20 md:max-h-none md:w-[410px] md:max-w-[calc(100vw-3rem)] md:rounded-2xl"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-3 border-b border-[color:var(--glass-border)] px-5 py-4">
@@ -74,7 +87,7 @@ export function SectionPanel() {
             </div>
 
             {/* Scrollable body */}
-            <div className="flex-1 overflow-y-auto px-5 py-4">
+            <div data-panel-scroll="true" className="flex-1 overflow-y-auto px-5 py-4">
               <SectionContent sectionId={section} />
             </div>
 

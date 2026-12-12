@@ -15,7 +15,7 @@ export interface LinksData {
   copyrightName: string;
 }
 
-// TODO: Replace all placeholder contact links, handles, and resume PDF file.
+// TODO: Replace remaining placeholder email and resume PDF file.
 export const LINKS: LinksData = {
   email: 'TODO: you@example.com',
   emailHref: 'mailto:you@example.com',
@@ -23,14 +23,14 @@ export const LINKS: LinksData = {
     {
       id: 'github',
       label: 'GitHub',
-      handle: 'TODO: @your-username',
-      url: 'https://github.com/your-username',
+      handle: '@Jazeemanwar',
+      url: 'https://github.com/Jazeemanwar',
     },
     {
       id: 'linkedin',
       label: 'LinkedIn',
-      handle: 'TODO: in/your-profile',
-      url: 'https://www.linkedin.com/in/your-profile',
+      handle: 'in/jazeem-anwar-61abb8429',
+      url: 'https://www.linkedin.com/in/jazeem-anwar-61abb8429',
     },
   ],
   resumeUrl: '/resume.pdf',

@@ -3,7 +3,7 @@
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 0 — Planning
-- [ ] Finalise name, tagline, bio, and project list (`src/data/profile.ts`, `src/data/projects.ts`)
+- [~] Finalise name, tagline, bio, and project list (`src/data/profile.ts`, `src/data/projects.ts`) (`profile.ts` intro copy updated; `projects.ts` and `location`/`institution` still have `TODO:` items)
 - [ ] Collect links (GitHub, LinkedIn, email) and replace `public/resume.pdf`
 - [x] Sketch room layout and section-to-object mapping
 - [ ] Choose domain name
@@ -42,6 +42,8 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Dark/light theme
 - [x] Optional ambient audio + mute
 - [x] Page transitions and micro-interactions
+- [x] Website intro title reveal + camera fly-in (`IntroOverlay.tsx`, `CameraRig.tsx`)
+- [x] Inside-computer 3D projects & skills video reel (`ComputerInterior.tsx`, `MonitorTheater.tsx`)
 
 ## Phase 5 — Quality
 - [x] Keyboard navigation + focus management

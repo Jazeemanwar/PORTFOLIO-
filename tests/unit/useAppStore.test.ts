@@ -13,6 +13,8 @@ describe('useAppStore', () => {
       muted: true,
       hovered: null,
       sceneReady: false,
+      introPhase: 'curtain',
+      introRunId: 0,
     });
   });
 
@@ -48,5 +50,29 @@ describe('useAppStore', () => {
 
     useAppStore.getState().setHovered('projects');
     expect(useAppStore.getState().hovered).toBe('projects');
+  });
+
+  it('manages intro lifecycle transitions and auto-completes on navigation or 2D mode', () => {
+    expect(useAppStore.getState().introPhase).toBe('curtain');
+
+    useAppStore.getState().startIntroReveal();
+    expect(useAppStore.getState().introPhase).toBe('flying');
+
+    useAppStore.getState().completeIntro();
+    expect(useAppStore.getState().introPhase).toBe('done');
+
+    useAppStore.getState().replayIntro();
+    expect(useAppStore.getState().introPhase).toBe('curtain');
+    expect(useAppStore.getState().introRunId).toBe(1);
+
+    useAppStore.getState().setSection('projects');
+    expect(useAppStore.getState().introPhase).toBe('done');
+
+    useAppStore.getState().replayIntro();
+    expect(useAppStore.getState().introPhase).toBe('curtain');
+    expect(useAppStore.getState().section).toBe('hub');
+
+    useAppStore.getState().setMode('2d', 'user');
+    expect(useAppStore.getState().introPhase).toBe('done');
   });
 });

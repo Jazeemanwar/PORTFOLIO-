@@ -71,6 +71,12 @@ export const SECTIONS: readonly SectionMeta[] = [
 
 export const PANEL_SECTIONS: readonly SectionMeta[] = SECTIONS.filter((s) => s.id !== 'hub');
 
+export type ComputerSectionId = 'skills';
+
+export function isComputerSection(section: SectionId): section is ComputerSectionId {
+  return section === 'skills';
+}
+
 export const UI_COPY = {
   brandFallbackTitle: 'The Data Desk',
   skipToContent: 'Skip to main content',
@@ -94,9 +100,27 @@ export const UI_COPY = {
   },
   hero: {
     kicker: 'THE DATA DESK',
-    exploreHint: 'Click an object on the desk or pick a section above',
+    exploreHint: 'Scroll down to open items · Drag to look around · Click pins',
     primaryCta: 'View Projects',
     secondaryCta: 'About Me',
+    hideCardAria: 'Minimize intro card to view room',
+    showCardLabel: 'Show Intro',
+    scrollPrompt: 'Scroll to explore',
+  },
+  intro: {
+    kicker: 'THE DATA DESK',
+    badge: 'INTERACTIVE 3D PORTFOLIO',
+    statusPreparing: 'Calibrating 3D workspace…',
+    statusEntering: 'Entering workspace…',
+    skipButton: 'Skip Intro',
+    skipAria: 'Skip intro animation and enter the 3D desk',
+    replayLabel: 'Replay Intro',
+    replayAria: 'Replay website intro sequence',
+    startedAnnouncement: 'Playing portfolio intro.',
+    completedAnnouncement: 'Entered The Data Desk workspace.',
+  },
+  scrollRail: {
+    ariaLabel: 'Section scroll progress',
   },
   panel: {
     backToDesk: 'Back to Desk',
@@ -112,6 +136,45 @@ export const UI_COPY = {
     codeLabel: 'Source Code',
     demoLabel: 'Live Demo',
     emptyMessage: 'TODO: Add your featured projects in src/data/projects.ts.',
+  },
+  projectsGalaxy: {
+    projectLabelPrefix: 'Project:',
+    overviewButton: 'Solar System',
+    backToDeskButton: 'Back to Desk',
+    closeProjectAria: 'Zoom back to Solar System overview',
+    exploreHint: 'Drag to orbit galaxy · Click a planet to inspect',
+  },
+  projectsVideo: {
+    dialogLabel: 'Projects Video Showcase',
+    terminalTitle: 'PROJECTS.REEL // INSIDE MONITOR',
+    playingBadge: 'PLAYING',
+    pausedBadge: 'PAUSED',
+    clipPrefix: 'CLIP',
+    playAria: 'Play project video reel',
+    pauseAria: 'Pause project video reel',
+    prevAria: 'Previous project clip',
+    nextAria: 'Next project clip',
+    exitLabel: 'Exit Monitor',
+    exitAria: 'Exit computer monitor and return to desk',
+    controlsHint: 'Space Play/Pause · ←/→ Switch Clip · Esc Exit',
+    chapterPrefix: 'Jump to project:',
+  },
+  skillsVideo: {
+    dialogLabel: 'Skills Video Showcase',
+    terminalTitle: 'SKILLS.REEL // INSIDE MONITOR',
+    playingBadge: 'PLAYING',
+    pausedBadge: 'PAUSED',
+    clipPrefix: 'MODULE',
+    countUnit: 'SKILLS',
+    playAria: 'Play skills video reel',
+    pauseAria: 'Pause skills video reel',
+    prevAria: 'Previous skill group',
+    nextAria: 'Next skill group',
+    exitLabel: 'Exit Monitor',
+    exitAria: 'Exit computer monitor and return to desk',
+    controlsHint: 'Space Play/Pause · ←/→ Switch Module · Esc Exit',
+    chapterPrefix: 'Jump to skill group:',
+    emptyMessage: 'Add skill groups in src/data/skills.ts.',
   },
   skills: {
     subtitle: 'Grouped across programming, ML/data workflows, web development, and tools.',
