@@ -58,18 +58,19 @@ export function createSpaceBackdropTexture(): THREE.CanvasTexture {
     }
     ctx.restore();
 
-    // Subtle distant star dust specks
-    for (let i = 0; i < 420; i += 1) {
-      const sx = (i * 179) % 1024;
-      const sy = (i * 131) % 512;
-      const alpha = 0.18 + (i % 5) * 0.14;
+    // Multi-spectral distant star dust specks
+    for (let i = 0; i < 4200; i += 1) {
+      const sx = (i * 359 + ((i * i) % 97)) % 1024;
+      const sy = (i * 211 + ((i * 37) % 131)) % 512;
+      const alpha = 0.14 + (i % 6) * 0.13;
       ctx.fillStyle =
         i % 7 === 0
           ? `rgba(255, 212, 160, ${alpha})`
           : i % 5 === 0
             ? `rgba(170, 210, 255, ${alpha})`
             : `rgba(255, 255, 255, ${alpha})`;
-      ctx.fillRect(sx, sy, i % 9 === 0 ? 2 : 1, i % 9 === 0 ? 2 : 1);
+      const size = i % 23 === 0 ? 2 : 1;
+      ctx.fillRect(sx, sy, size, size);
     }
   }
   return configureTexture(canvas, true);
@@ -426,4 +427,42 @@ export function createPlanetaryRingTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
+}
+
+/**
+ * Generates a cratered basalt/regolith rock surface texture (256x256) for realistic asteroids.
+ */
+export function createAsteroidRockTexture(): THREE.CanvasTexture {
+  const { canvas, ctx } = makeCanvas(256, 256);
+  if (ctx) {
+    ctx.fillStyle = '#c8c4be';
+    ctx.fillRect(0, 0, 256, 256);
+
+    for (let i = 0; i < 160; i += 1) {
+      const x = (i * 79) % 256;
+      const y = (i * 53) % 256;
+      const r = 4 + (i % 16);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(70, 66, 62, 0.24)' : 'rgba(235, 232, 226, 0.2)';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 42; i += 1) {
+      const cx = (i * 97) % 256;
+      const cy = (i * 61) % 256;
+      const cr = 3 + (i % 8);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(35, 32, 30, 0.36)';
+      ctx.beginPath();
+      ctx.arc(cx + 0.8, cy + 0.8, cr * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  return configureTexture(canvas, true);
 }

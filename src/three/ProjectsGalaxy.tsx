@@ -1,10 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Billboard, Html } from '@react-three/drei';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { PROJECTS, type ProjectEntry } from '../data/projects';
 import type { DeviceTier } from '../hooks/useDeviceTier';
 import { useAppStore } from '../store/useAppStore';
+import {
+  createAsteroidSeeds,
+  createCraggyAsteroidGeometry,
+  getAsteroidCountsForTier,
+  updateAsteroidInstancedMesh,
+} from './asteroids';
 import {
   COMPANION_PLANETS,
   PROJECT_ORBITS,
@@ -14,15 +20,24 @@ import {
   type PlanetPose,
 } from './galaxyOrbits';
 import {
+  createAsteroidRockTexture,
   createEarthCloudsTexture,
   createGasGiantTexture,
   createPlanetaryRingTexture,
   createRealisticEarthTexture,
   createRockyPlanetTexture,
-  createSpaceBackdropTexture,
   createSunCoronaTexture,
   createSunTexture,
 } from './solarTextures';
+import {
+  SPACE_DOME_FRAGMENT_SHADER,
+  SPACE_DOME_RADIUS,
+  SPACE_DOME_VERTEX_SHADER,
+  STARFIELD_FRAGMENT_SHADER,
+  STARFIELD_VERTEX_SHADER,
+  createStarfieldGeometry,
+  getStarCountForTier,
+} from './starfield';
 
 interface ProjectsGalaxyProps {
   tier: DeviceTier;
@@ -30,15 +45,14 @@ interface ProjectsGalaxyProps {
   planetPositionsRef: React.MutableRefObject<PlanetPose[]>;
 }
 
-const STAR_COLORS = ['#cfe4ff', '#ffffff', '#fff2d6', '#ffd29e'] as const;
-
 export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: ProjectsGalaxyProps) {
   const selectedProjectId = useAppStore((s) => s.selectedProjectId);
   const setSelectedProjectId = useAppStore((s) => s.setSelectedProjectId);
   const setHovered = useAppStore((s) => s.setHovered);
+  const gl = useThree((s) => s.gl);
 
-  const starMeshRef = useRef<THREE.InstancedMesh>(null);
-  const asteroidMeshRef = useRef<THREE.InstancedMesh>(null);
+  const heroAsteroidMeshRef = useRef<THREE.InstancedMesh>(null);
+  const beltAsteroidMeshRef = useRef<THREE.InstancedMesh>(null);
   const flareMeshRef = useRef<THREE.InstancedMesh>(null);
   const planetGroupRefs = useRef<Array<THREE.Group | null>>([]);
   const planetSpinRefs = useRef<Array<THREE.Group | null>>([]);
@@ -53,13 +67,14 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
   const frozenTimeRef = useRef(0);
   const burstScaleRef = useRef(0);
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const colorScratch = useMemo(() => new THREE.Color(), []);
 
-  const starCount = tier === 'high' ? 600 : tier === 'medium' ? 360 : 180;
-  const asteroidCount = tier === 'high' ? 220 : tier === 'medium' ? 130 : 60;
+  const starCount = getStarCountForTier(tier);
+  const { hero: heroAsteroidCount, belt: beltAsteroidCount } = getAsteroidCountsForTier(tier);
   const flareCount = tier === 'high' ? 64 : 32;
 
   // Procedural astronomical textures (all <= 1024x512)
-  const spaceTex = useMemo(() => createSpaceBackdropTexture(), []);
+  const asteroidTex = useMemo(() => createAsteroidRockTexture(), []);
   const sunTex = useMemo(() => createSunTexture(), []);
   const sunCoronaTex = useMemo(() => createSunCoronaTexture(), []);
   const earthTex = useMemo(() => createRealisticEarthTexture(), []);
@@ -89,14 +104,59 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
   );
   const ringTex = useMemo(() => createPlanetaryRingTexture(), []);
 
-  const starGeo = useMemo(() => new THREE.SphereGeometry(1, 6, 6), []);
-  const starMat = useMemo(() => new THREE.MeshBasicMaterial(), []);
-  const rockGeo = useMemo(() => new THREE.DodecahedronGeometry(1, 0), []);
-  const rockMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#8a8278', roughness: 0.9, metalness: 0.08 }),
+  // Seamless 360° Milky Way sky dome + multi-scale procedural star layers
+  const spaceDomeGeo = useMemo(() => new THREE.SphereGeometry(SPACE_DOME_RADIUS, 32, 24), []);
+  const spaceDomeMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: SPACE_DOME_VERTEX_SHADER,
+        fragmentShader: SPACE_DOME_FRAGMENT_SHADER,
+        uniforms: {
+          uTime: { value: 0 },
+          uReducedMotion: { value: 0 },
+        },
+        side: THREE.BackSide,
+        depthWrite: false,
+        toneMapped: false,
+      }),
     [],
   );
-  const flareGeo = useMemo(() => new THREE.SphereGeometry(1, 6, 6), []);
+
+  // High-density 3D parallax starfield (0 triangles, single GPU draw call)
+  const starPointsGeo = useMemo(() => createStarfieldGeometry(starCount), [starCount]);
+  const starPointsMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: STARFIELD_VERTEX_SHADER,
+        fragmentShader: STARFIELD_FRAGMENT_SHADER,
+        uniforms: {
+          uTime: { value: 0 },
+          uPixelRatio: { value: 1 },
+          uReducedMotion: { value: 0 },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      }),
+    [],
+  );
+
+  const heroRockGeo = useMemo(() => createCraggyAsteroidGeometry(1, 17), []);
+  const beltRockGeo = useMemo(() => createCraggyAsteroidGeometry(0, 43), []);
+  const rockMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#ffffff',
+        map: asteroidTex,
+        bumpMap: asteroidTex,
+        bumpScale: 0.018,
+        roughness: 0.92,
+        metalness: 0.12,
+      }),
+    [asteroidTex],
+  );
+  const flareGeo = useMemo(() => new THREE.IcosahedronGeometry(1, 0), []);
   const flareMat = useMemo(
     () =>
       new THREE.MeshBasicMaterial({
@@ -125,34 +185,13 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
     return geo;
   }, []);
 
-  const starSeeds = useMemo(
-    () =>
-      Array.from({ length: starCount }, (_, i) => {
-        const theta = (i * 2.39996) % (Math.PI * 2);
-        const phi = Math.acos(1 - (2 * (((i * 17) % starCount) + 0.5)) / starCount);
-        const r = 20 + (i % 9) * 1.4;
-        return {
-          x: r * Math.sin(phi) * Math.cos(theta),
-          y: r * Math.cos(phi),
-          z: r * Math.sin(phi) * Math.sin(theta) - 2,
-          scale: 0.02 + (i % 5) * 0.011,
-          color: STAR_COLORS[i % STAR_COLORS.length],
-        };
-      }),
-    [starCount],
+  const heroAsteroidSeeds = useMemo(
+    () => createAsteroidSeeds(heroAsteroidCount, 'hero'),
+    [heroAsteroidCount],
   );
-
-  const asteroidSeeds = useMemo(
-    () =>
-      Array.from({ length: asteroidCount }, (_, i) => ({
-        angle: (i / asteroidCount) * Math.PI * 2,
-        radiusX: 5.05 + ((i * 7) % 10) * 0.055,
-        radiusZ: 4.7 + ((i * 7) % 10) * 0.052,
-        y: (((i * 13) % 9) - 4) * 0.032,
-        scale: 0.022 + (i % 4) * 0.01,
-        speed: 0.025 + (i % 5) * 0.004,
-      })),
-    [asteroidCount],
+  const beltAsteroidSeeds = useMemo(
+    () => createAsteroidSeeds(beltAsteroidCount, 'belt'),
+    [beltAsteroidCount],
   );
 
   const flareSeeds = useMemo(
@@ -168,8 +207,45 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
   );
 
   useEffect(() => {
+    spaceDomeMat.uniforms.uReducedMotion.value = reducedMotion ? 1 : 0;
+    starPointsMat.uniforms.uReducedMotion.value = reducedMotion ? 1 : 0;
+    starPointsMat.uniforms.uPixelRatio.value = Math.min(gl.getPixelRatio(), 2);
+  }, [gl, reducedMotion, spaceDomeMat, starPointsMat, tier]);
+
+  useEffect(() => {
     return () => {
-      spaceTex.dispose();
+      starPointsGeo.dispose();
+    };
+  }, [starPointsGeo]);
+
+  useLayoutEffect(() => {
+    const heroMesh = heroAsteroidMeshRef.current;
+    if (heroMesh) {
+      updateAsteroidInstancedMesh(heroMesh, heroAsteroidSeeds, 0, dummy);
+      for (let i = 0; i < heroAsteroidSeeds.length; i += 1) {
+        colorScratch.set(heroAsteroidSeeds[i].colorHex);
+        heroMesh.setColorAt(i, colorScratch);
+      }
+      if (heroMesh.instanceColor) heroMesh.instanceColor.needsUpdate = true;
+    }
+
+    const beltMesh = beltAsteroidMeshRef.current;
+    if (beltMesh) {
+      updateAsteroidInstancedMesh(beltMesh, beltAsteroidSeeds, 0, dummy);
+      for (let i = 0; i < beltAsteroidSeeds.length; i += 1) {
+        colorScratch.set(beltAsteroidSeeds[i].colorHex);
+        beltMesh.setColorAt(i, colorScratch);
+      }
+      if (beltMesh.instanceColor) beltMesh.instanceColor.needsUpdate = true;
+    }
+  }, [beltAsteroidSeeds, colorScratch, dummy, heroAsteroidSeeds]);
+
+  useEffect(() => {
+    return () => {
+      spaceDomeGeo.dispose();
+      spaceDomeMat.dispose();
+      starPointsMat.dispose();
+      asteroidTex.dispose();
       sunTex.dispose();
       sunCoronaTex.dispose();
       earthTex.dispose();
@@ -182,16 +258,18 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
       saturnTex.dispose();
       neptuneTex.dispose();
       ringTex.dispose();
-      starGeo.dispose();
-      starMat.dispose();
-      rockGeo.dispose();
+      heroRockGeo.dispose();
+      beltRockGeo.dispose();
       rockMat.dispose();
       flareGeo.dispose();
       flareMat.dispose();
       saturnRingGeo.dispose();
     };
   }, [
-    spaceTex,
+    spaceDomeGeo,
+    spaceDomeMat,
+    starPointsMat,
+    asteroidTex,
     sunTex,
     sunCoronaTex,
     earthTex,
@@ -204,32 +282,13 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
     saturnTex,
     neptuneTex,
     ringTex,
-    starGeo,
-    starMat,
-    rockGeo,
+    heroRockGeo,
+    beltRockGeo,
     rockMat,
     flareGeo,
     flareMat,
     saturnRingGeo,
   ]);
-
-  useLayoutEffect(() => {
-    const stars = starMeshRef.current;
-    if (stars) {
-      const color = new THREE.Color();
-      starSeeds.forEach((s, idx) => {
-        dummy.position.set(s.x, s.y, s.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.setScalar(s.scale);
-        dummy.updateMatrix();
-        stars.setMatrixAt(idx, dummy.matrix);
-        color.set(s.color);
-        stars.setColorAt(idx, color);
-      });
-      stars.instanceMatrix.needsUpdate = true;
-      if (stars.instanceColor) stars.instanceColor.needsUpdate = true;
-    }
-  }, [dummy, starSeeds]);
 
   useEffect(() => {
     burstScaleRef.current = selectedProjectId ? 0.25 : 0;
@@ -242,6 +301,11 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
     }
     const orbitTime = frozenTimeRef.current;
     const elapsed = state.clock.elapsedTime;
+    const shaderTime = reducedMotion ? 0 : elapsed;
+
+    spaceDomeMat.uniforms.uTime.value = shaderTime;
+    starPointsMat.uniforms.uTime.value = shaderTime;
+    starPointsMat.uniforms.uPixelRatio.value = Math.min(state.gl.getPixelRatio(), 2);
 
     // Update interactive Project Planets along their elliptical inclined orbits
     PROJECTS.slice(0, PROJECT_ORBITS.length).forEach((_, idx) => {
@@ -298,23 +362,14 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
       }
     }
 
-    // Asteroid belt
-    const asteroids = asteroidMeshRef.current;
-    if (asteroids && !reducedMotion) {
-      for (let i = 0; i < asteroidSeeds.length; i += 1) {
-        const a = asteroidSeeds[i];
-        const ang = a.angle + elapsed * a.speed;
-        dummy.position.set(
-          SUN_CENTER[0] + Math.cos(ang) * a.radiusX,
-          SUN_CENTER[1] + a.y,
-          SUN_CENTER[2] + Math.sin(ang) * a.radiusZ,
-        );
-        dummy.rotation.set(ang, ang * 0.7, 0);
-        dummy.scale.setScalar(a.scale);
-        dummy.updateMatrix();
-        asteroids.setMatrixAt(i, dummy.matrix);
+    // Keplerian inclined Main Belt, Jupiter Trojans, Kuiper Belt & eccentric crossing asteroids
+    if (!reducedMotion) {
+      if (heroAsteroidMeshRef.current) {
+        updateAsteroidInstancedMesh(heroAsteroidMeshRef.current, heroAsteroidSeeds, elapsed, dummy);
       }
-      asteroids.instanceMatrix.needsUpdate = true;
+      if (beltAsteroidMeshRef.current) {
+        updateAsteroidInstancedMesh(beltAsteroidMeshRef.current, beltAsteroidSeeds, elapsed, dummy);
+      }
     }
 
     // Solar flare particles
@@ -355,13 +410,10 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
 
   return (
     <group name="projects-galaxy">
-      <color attach="background" args={['#02040a']} />
+      <color attach="background" args={['#010308']} />
 
-      {/* 360° Deep-space Milky Way nebula dome */}
-      <mesh>
-        <sphereGeometry args={[36, 32, 24]} />
-        <meshBasicMaterial map={spaceTex} side={THREE.BackSide} depthWrite={false} />
-      </mesh>
+      {/* Seamless 360° Milky Way galactic dust & nested multi-scale star sky dome */}
+      <mesh geometry={spaceDomeGeo} material={spaceDomeMat} renderOrder={-10} />
 
       {/* Real-time light #3: blazing Sun casting authentic day/night terminator shadows across all planets */}
       <pointLight
@@ -372,8 +424,13 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
         decay={0.78}
       />
 
-      {/* Multi-class colored starfield */}
-      <instancedMesh ref={starMeshRef} args={[starGeo, starMat, starCount]} frustumCulled={false} />
+      {/* High-density multi-spectral 3D parallax starfield (1 draw call, 0 triangles) */}
+      <points
+        geometry={starPointsGeo}
+        material={starPointsMat}
+        frustumCulled={false}
+        renderOrder={-5}
+      />
 
       {/* Blazing Animated Sun + Camera-facing Billboard Corona */}
       <group position={[SUN_CENTER[0], SUN_CENTER[1], SUN_CENTER[2]]}>
@@ -420,11 +477,11 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
           rotation={[0, 0, orbit.inclination]}
         >
           <mesh rotation={[Math.PI / 2, 0, 0]} scale={[1, orbit.radiusZ / orbit.radiusX, 1]}>
-            <torusGeometry args={[orbit.radiusX, 0.011, 8, 128]} />
+            <torusGeometry args={[orbit.radiusX, 0.011, 6, 96]} />
             <meshBasicMaterial
               color="#7FA4FF"
               transparent
-              opacity={0.28}
+              opacity={0.24}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
             />
@@ -439,11 +496,11 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
           rotation={[0, 0, planet.inclination]}
         >
           <mesh rotation={[Math.PI / 2, 0, 0]} scale={[1, planet.radiusZ / planet.radiusX, 1]}>
-            <torusGeometry args={[planet.radiusX, 0.007, 6, 110]} />
+            <torusGeometry args={[planet.radiusX, 0.007, 6, 84]} />
             <meshBasicMaterial
               color="#7888a8"
               transparent
-              opacity={0.14}
+              opacity={0.12}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
             />
@@ -451,10 +508,17 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
         </group>
       ))}
 
-      {/* Instanced Asteroid Belt between inner rocky planets and gas giants */}
+      {/* Instanced craggy asteroids: Main Belt, L4/L5 Trojans, Kuiper Belt & eccentric grazers */}
       <instancedMesh
-        ref={asteroidMeshRef}
-        args={[rockGeo, rockMat, asteroidCount]}
+        key={`hero-asteroids-${heroAsteroidCount}`}
+        ref={heroAsteroidMeshRef}
+        args={[heroRockGeo, rockMat, heroAsteroidCount]}
+        frustumCulled={false}
+      />
+      <instancedMesh
+        key={`belt-asteroids-${beltAsteroidCount}`}
+        ref={beltAsteroidMeshRef}
+        args={[beltRockGeo, rockMat, beltAsteroidCount]}
         frustumCulled={false}
       />
 

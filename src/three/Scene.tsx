@@ -59,7 +59,7 @@ export default function Scene() {
       <Canvas
         dpr={dpr}
         frameloop={reducedMotion ? 'demand' : 'always'}
-        camera={{ fov: 40, near: 0.1, far: 60, position: [-0.28, -0.12, 1.75] }}
+        camera={{ fov: 40, near: 0.1, far: 140, position: [-0.28, -0.12, 1.75] }}
         gl={{
           antialias: true,
           alpha: true,
