@@ -3,7 +3,7 @@
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## Phase 0 — Planning
-- [~] Finalise name, tagline, bio, and project list (`src/data/profile.ts`, `src/data/projects.ts`) (`profile.ts` intro copy updated; `projects.ts` and `location`/`institution` still have `TODO:` items)
+- [~] Finalise name, tagline, bio, and project list (`src/data/profile.ts`, `src/data/projects.ts`) (`profile.ts` intro copy and `projects.ts` populated from GitHub; `location`/`institution` in `profile.ts` still have `TODO:` items)
 - [ ] Collect links (GitHub, LinkedIn, email) and replace `public/resume.pdf`
 - [x] Sketch room layout and section-to-object mapping
 - [ ] Choose domain name

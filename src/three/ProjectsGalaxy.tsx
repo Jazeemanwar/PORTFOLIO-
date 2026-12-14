@@ -266,7 +266,7 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
       moonPivotRef.current.rotation.y += delta * 0.55;
     }
 
-    // Update companion planets (Mercury, Venus, Jupiter, Neptune)
+    // Update companion planets (Mercury, Venus, Neptune)
     COMPANION_PLANETS.forEach((planet, idx) => {
       const pose = getOrbitPose(
         planet.radiusX,
@@ -458,7 +458,7 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
         frustumCulled={false}
       />
 
-      {/* Companion Planets (Mercury, Venus, Jupiter, Neptune) */}
+      {/* Companion Planets (Mercury, Venus, Neptune) */}
       {COMPANION_PLANETS.map((planet, idx) => {
         const init = getOrbitPose(
           planet.radiusX,
@@ -469,13 +469,7 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
           0,
         );
         const tex =
-          planet.kind === 'mercury'
-            ? mercuryTex
-            : planet.kind === 'venus'
-              ? venusTex
-              : planet.kind === 'jupiter'
-                ? jupiterTex
-                : neptuneTex;
+          planet.kind === 'mercury' ? mercuryTex : planet.kind === 'venus' ? venusTex : neptuneTex;
 
         return (
           <group
@@ -489,7 +483,7 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
               ref={(el) => {
                 companionSpinRefs.current[idx] = el;
               }}
-              rotation={[0, 0, planet.kind === 'jupiter' ? 0.05 : 0.2]}
+              rotation={[0, 0, 0.2]}
             >
               <sphereGeometry args={[planet.scale, 28, 28]} />
               <meshStandardMaterial
@@ -633,7 +627,27 @@ export function ProjectsGalaxy({ tier, reducedMotion, planetPositionsRef }: Proj
                 </group>
               )}
 
-              {/* Planet 2: Realistic Ringed Saturn-Class Gas Giant with Cassini Division */}
+              {/* Planet 2: Jupiter-Class Banded Gas Giant with Great Red Spot */}
+              {orbit.kind === 'jupiter-giant' && (
+                <group rotation={[0.04, 0, 0.05]}>
+                  <mesh>
+                    <sphereGeometry args={[orbit.planetScale, 36, 36]} />
+                    <meshStandardMaterial map={jupiterTex} roughness={0.68} metalness={0.04} />
+                  </mesh>
+                  <mesh>
+                    <sphereGeometry args={[orbit.planetScale * 1.035, 24, 24]} />
+                    <meshBasicMaterial
+                      color="#f3be8a"
+                      transparent
+                      opacity={0.09}
+                      blending={THREE.AdditiveBlending}
+                      depthWrite={false}
+                    />
+                  </mesh>
+                </group>
+              )}
+
+              {/* Planet 3: Realistic Ringed Saturn-Class Gas Giant with Cassini Division */}
               {orbit.kind === 'saturn-ring' && (
                 <group rotation={[0.16, 0, 0.46]}>
                   <mesh>

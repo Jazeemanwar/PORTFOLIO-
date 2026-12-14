@@ -15,54 +15,70 @@ export interface ProjectEntry {
   posterUrl?: string;
 }
 
-// TODO: Replace these placeholder projects with your own verifiable builds.
+// Populated from verified public repositories at https://github.com/Jazeemanwar?tab=repositories.
 // Rule: Every project entry needs title, one-line summary, stack, and at least one link.
 export const PROJECTS: readonly ProjectEntry[] = [
   {
-    id: 'todo-project-1',
-    title: 'TODO: Data Science / ML Project',
+    id: 'sift',
+    title: 'Sift — AI Equity Research Desk',
     summary:
-      'TODO: Add a concise one-line summary describing the problem, dataset/approach, and outcome.',
-    stack: ['Python', 'scikit-learn', 'pandas', 'TODO: Library'],
-    year: 'TODO: 2026',
+      'Citation-verified multi-agent AI equity research platform for Indian retail investors (NSE / NIFTY 50) featuring prompt-injection defense, 20-day probability forecasts, adversarial agent debates, and SSE streaming.',
+    stack: ['React', 'TypeScript', 'Python', 'FastAPI', 'Tailwind CSS', 'Supabase', 'scikit-learn'],
+    year: '2026',
     links: [
       {
         label: 'GitHub Repo',
-        url: 'https://github.com/your-username/todo-ml-project',
+        url: 'https://github.com/Jazeemanwar/Sift',
         kind: 'repo',
       },
       {
-        label: 'Live Demo',
-        url: 'https://your-domain.com/todo-ml-demo',
+        label: 'Demo Video',
+        url: 'https://www.youtube.com/watch?v=PWAEZ3Dbfbo',
         kind: 'demo',
       },
     ],
   },
   {
-    id: 'todo-project-2',
-    title: 'TODO: Interactive Web / Visualization App',
+    id: 'smart-campus-carpool',
+    title: 'CampusCommute — Smart Campus Carpool',
     summary:
-      'TODO: Add a one-line description of your web app, interactive dashboard, or engineering project.',
-    stack: ['TypeScript', 'React', 'Three.js', 'Tailwind CSS'],
-    year: 'TODO: 2026',
+      'Closed-loop university carpool platform connecting verified students, drivers, and admins with corridor route matching, an Eco-Credits micro-economy, ride chat, SOS telemetry, and Node.js SSE sync.',
+    stack: ['React', 'JavaScript', 'Tailwind CSS', 'Google Maps', 'Node.js', 'Vite'],
+    year: '2026',
     links: [
       {
         label: 'GitHub Repo',
-        url: 'https://github.com/your-username/todo-web-project',
+        url: 'https://github.com/Jazeemanwar/Smart-Campus-Carpool',
         kind: 'repo',
       },
     ],
   },
   {
-    id: 'todo-project-3',
-    title: 'TODO: Backend / Data Pipeline Tool',
-    summary: 'TODO: Add a one-line description of an API, ETL pipeline, or CLI tool you built.',
-    stack: ['Python', 'SQL', 'FastAPI', 'Docker'],
-    year: 'TODO: 2025',
+    id: 'timelens',
+    title: 'TimeLens — Productivity Station',
+    summary:
+      'Anti-doomscrolling productivity tracker featuring an interactive 24-hour SVG Day Dial, Chart.js breakdown analytics, diagnostic AI habit insights, Pomodoro timer, and a Python-backed Lo-Fi audio player.',
+    stack: ['JavaScript', 'HTML/CSS', 'Tailwind CSS', 'Chart.js', 'Python'],
+    year: '2026',
     links: [
       {
         label: 'GitHub Repo',
-        url: 'https://github.com/your-username/todo-pipeline-project',
+        url: 'https://github.com/Jazeemanwar/TimeLens',
+        kind: 'repo',
+      },
+    ],
+  },
+  {
+    id: 'portfolio-3d',
+    title: 'The Data Desk — 3D Portfolio',
+    summary:
+      'Interactive 3D developer desk and astronomical Solar System project showcase with inside-monitor video reels, GSAP camera presets, Zustand state management, and a full 2D fallback.',
+    stack: ['React', 'TypeScript', 'Three.js', 'React Three Fiber', 'GSAP', 'Tailwind CSS'],
+    year: '2026',
+    links: [
+      {
+        label: 'GitHub Repo',
+        url: 'https://github.com/Jazeemanwar/PORTFOLIO-',
         kind: 'repo',
       },
     ],

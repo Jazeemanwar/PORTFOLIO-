@@ -3,6 +3,7 @@ import { PROJECTS } from '../data/projects';
 import { UI_COPY } from '../data/sections';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useAppStore } from '../store/useAppStore';
+import { PROJECT_ORBITS } from '../three/galaxyOrbits';
 import { ArrowLeftIcon, CloseIcon, ExternalLinkIcon } from './Icons';
 
 export function ProjectsHUD() {
@@ -124,7 +125,7 @@ export function ProjectsHUD() {
             {UI_COPY.projectsGalaxy.overviewButton}
           </button>
 
-          {PROJECTS.slice(0, 3).map((project) => {
+          {PROJECTS.slice(0, PROJECT_ORBITS.length).map((project) => {
             const active = selectedProjectId === project.id;
             return (
               <button

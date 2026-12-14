@@ -27,7 +27,10 @@ describe('ProjectsHUD Solar System controls', () => {
     expect(
       screen.getByRole('button', { name: UI_COPY.projectsGalaxy.overviewButton }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: PROJECTS[0].title })).toBeInTheDocument();
+
+    PROJECTS.forEach((project) => {
+      expect(screen.getByRole('button', { name: project.title })).toBeInTheDocument();
+    });
 
     fireEvent.click(screen.getByRole('button', { name: PROJECTS[0].title }));
     expect(useAppStore.getState().selectedProjectId).toBe(PROJECTS[0].id);

@@ -11,7 +11,7 @@ export interface PlanetOrbitConfig {
   startAngle: number;
   inclination: number;
   planetScale: number;
-  kind: 'earth-city' | 'mars-tech' | 'saturn-ring';
+  kind: 'earth-city' | 'mars-tech' | 'jupiter-giant' | 'saturn-ring';
 }
 
 export interface CompanionPlanetConfig {
@@ -22,18 +22,18 @@ export interface CompanionPlanetConfig {
   startAngle: number;
   inclination: number;
   scale: number;
-  kind: 'mercury' | 'venus' | 'jupiter' | 'neptune';
+  kind: 'mercury' | 'venus' | 'neptune';
 }
 
 export const SUN_CENTER: readonly [number, number, number] = [-2.6, 0.15, -1.3];
 
-// Interactive Project Planets (mapped to PROJECTS[0..2]) on realistic slightly elliptical orbits
+// Interactive Project Planets (mapped to PROJECTS[0..3]) on realistic slightly elliptical orbits
 export const PROJECT_ORBITS: readonly PlanetOrbitConfig[] = [
   {
     radiusX: 3.1,
     radiusZ: 2.85,
     speed: 0.11,
-    startAngle: 0.58,
+    startAngle: 0.62,
     inclination: 0.04,
     planetScale: 0.54,
     kind: 'earth-city',
@@ -42,18 +42,27 @@ export const PROJECT_ORBITS: readonly PlanetOrbitConfig[] = [
     radiusX: 4.55,
     radiusZ: 4.2,
     speed: 0.075,
-    startAngle: -0.52,
+    startAngle: -0.46,
     inclination: -0.07,
     planetScale: 0.46,
     kind: 'mars-tech',
   },
   {
-    radiusX: 6.85,
-    radiusZ: 6.3,
-    speed: 0.048,
-    startAngle: 0.24,
+    radiusX: 5.85,
+    radiusZ: 5.4,
+    speed: 0.056,
+    startAngle: 0.92,
+    inclination: -0.03,
+    planetScale: 0.68,
+    kind: 'jupiter-giant',
+  },
+  {
+    radiusX: 7.15,
+    radiusZ: 6.55,
+    speed: 0.044,
+    startAngle: 0.14,
     inclination: 0.05,
-    planetScale: 0.62,
+    planetScale: 0.58,
     kind: 'saturn-ring',
   },
 ];
@@ -81,19 +90,9 @@ export const COMPANION_PLANETS: readonly CompanionPlanetConfig[] = [
     kind: 'venus',
   },
   {
-    id: 'jupiter',
-    radiusX: 5.75,
-    radiusZ: 5.4,
-    speed: 0.056,
-    startAngle: 2.65,
-    inclination: -0.03,
-    scale: 0.72,
-    kind: 'jupiter',
-  },
-  {
     id: 'neptune',
-    radiusX: 8.1,
-    radiusZ: 7.6,
+    radiusX: 8.35,
+    radiusZ: 7.8,
     speed: 0.034,
     startAngle: -1.45,
     inclination: 0.06,
